@@ -1,4 +1,4 @@
-package auth_handler
+package health_handler
 
 import (
 	"ecom_users/pkg/response"
@@ -6,15 +6,15 @@ import (
 	"time"
 )
 
-type Handler struct {
-	// all the usecase packages would come here
+type HealthHandler struct {
+	// Dependencies can be added here if needed
 }
 
-func NewHandler() *Handler { //params would be the usecase packages
-	return &Handler{} // this would be initialized with the usecase packages
+func NewHealthHandler() *HealthHandler {
+	return &HealthHandler{}
 }
 
-func (h *Handler) HealthCheck(w http.ResponseWriter, r *http.Request) {
+func (h *HealthHandler) HealthCheck(w http.ResponseWriter, r *http.Request) {
 	res := response.APIResponse{}
 	defer response.ResponseJSON(w, r, &res)
 

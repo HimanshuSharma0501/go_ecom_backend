@@ -1,19 +1,22 @@
 package routes
 
 import (
-	auth_handler "ecom_users/internal/interfaces/rest/handler/auth"
+	health_handler "ecom_users/internal/interfaces/rest/handler/health"
+	user_handler "ecom_users/internal/interfaces/rest/handler/user"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 )
 
 type Router struct {
-	healthHandler *auth_handler.Handler
+	healthHandler *health_handler.HealthHandler
+	userHandler   *user_handler.UserHandler
 }
 
 func NewRouter() *Router {
 	return &Router{
-		healthHandler: auth_handler.NewHandler(),
+		healthHandler: health_handler.NewHealthHandler(),
+		userHandler:   user_handler.NewUserHandler(),
 	}
 }
 
@@ -28,12 +31,34 @@ func (r *Router) SetupRoutes() chi.Router {
 	router.Use(middleware.Heartbeat("/ping"))
 
 	// Health check routes
-	router.Get("/users/healthz", r.healthHandler.HealthCheck)
-	router.Get("/users/health", r.healthHandler.HealthCheck)
-
+	router.Get("/healthz", r.healthHandler.HealthCheck)
+	router.Get("/health", r.healthHandler.HealthCheck)
 	// API versioning - ready for future routes
-	router.Route("/api/v1", func(r chi.Router) {
+	router.Route("/api/v1", func(apiRouter chi.Router) {
 		// Future API routes will go here
+		apiRouter.Mount("/users", UserRoutes(r.userHandler))
+	})
+
+	return router
+}
+
+// UserRoutes defines all user-related routes
+func UserRoutes(userHandler *user_handler.UserHandler) chi.Router {
+	router := chi.NewRouter()
+
+	// User authentication routes
+	router.Post("/register", userHandler.Register)
+	router.Post("/login", userHandler.Login)
+
+	// Protected user routes (you can add middleware for authentication later)
+	router.Group(func(r chi.Router) {
+		// Add authentication middleware here when ready
+		// r.Use(authMiddleware)
+
+		router.Post("/logout", userHandler.Logout)
+		r.Get("/profile", userHandler.GetProfile)
+		r.Put("/profile", userHandler.UpdateProfile)
+		r.Delete("/profile", userHandler.DeleteProfile)
 	})
 
 	return router
