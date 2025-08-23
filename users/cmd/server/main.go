@@ -2,6 +2,7 @@ package main
 
 import (
 	"ecom_users/internal/config"
+	"ecom_users/internal/interfaces/rest/routes"
 	"fmt"
 	"net/http"
 	"os"
@@ -30,9 +31,14 @@ func main() {
 
 	//connect to db
 
-	// Initialize the HTTP server
+	// Initialize the router
+	router := routes.NewRouter()
+	mux := router.SetupRoutes()
 
-	err = http.ListenAndServe(fmt.Sprintf(":%s", cfg.ServicePort), nil)
+	// Initialize the HTTP server
+	color.New(color.FgGreen).Println("[INFO] Starting server on port:", cfg.ServicePort)
+
+	err = http.ListenAndServe(fmt.Sprintf(":%s", cfg.ServicePort), mux)
 	if err != nil {
 		color.New(color.FgRed).Println("[ERROR] Error starting HTTP server:", err)
 		return
