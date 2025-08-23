@@ -1,6 +1,7 @@
 package main
 
 import (
+	"ecom_users/internal/adapters/persistance/db"
 	"ecom_users/internal/config"
 	"ecom_users/internal/interfaces/rest/routes"
 	"fmt"
@@ -30,9 +31,25 @@ func main() {
 	}
 
 	//connect to db
+	sqlDb, err := db.NewSqlDB(cfg.DbConfig)
+	if err != nil {
+		color.New(color.FgRed).Println("[ERROR] Error connecting to database:", err)
+		return
+	}
+	defer sqlDb.Close()
+
+	// if err := sqlDb.CreateDb(); err != nil {
+	// 	color.New(color.FgRed).Println("[ERROR] Error creating database:", err)
+	// 	return
+	// }
+
+	// // Verify tables were created
+	// if err := sqlDb.VerifyTables(); err != nil {
+	// 	color.New(color.FgYellow).Println("[WARNING] Table verification failed:", err)
+	// }
 
 	// Initialize the router
-	router := routes.NewRouter()
+	router := routes.NewRouter(sqlDb)
 	mux := router.SetupRoutes()
 
 	// Initialize the HTTP server

@@ -1,8 +1,11 @@
 package routes
 
 import (
+	"ecom_users/internal/adapters/persistance/db"
+	"ecom_users/internal/adapters/persistance/repository"
 	health_handler "ecom_users/internal/interfaces/rest/handler/health"
 	user_handler "ecom_users/internal/interfaces/rest/handler/user"
+	"ecom_users/internal/usecase"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -13,10 +16,16 @@ type Router struct {
 	userHandler   *user_handler.UserHandler
 }
 
-func NewRouter() *Router {
+func NewRouter(database *db.SqlDB) *Router {
+	// Initialize repository
+	userRepo := repository.NewUserRepository(database)
+
+	// Initialize usecase with repository
+	userUsecase := usecase.NewUserUsecase(userRepo)
+
 	return &Router{
 		healthHandler: health_handler.NewHealthHandler(),
-		userHandler:   user_handler.NewUserHandler(),
+		userHandler:   user_handler.NewUserHandler(userUsecase),
 	}
 }
 

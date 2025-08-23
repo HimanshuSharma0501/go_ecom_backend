@@ -1,16 +1,21 @@
 package user_handler
 
 import (
+	"ecom_users/internal/core/users"
+	"ecom_users/internal/usecase"
 	"ecom_users/pkg/response"
+	"encoding/json"
 	"net/http"
 )
 
 type UserHandler struct {
-	// all the usecase packages would come here
+	userUsecase *usecase.UserUsecase
 }
 
-func NewUserHandler() *UserHandler { //params would be the usecase packages
-	return &UserHandler{} // this would be initialized with the usecase packages
+func NewUserHandler(userUsecase *usecase.UserUsecase) *UserHandler {
+	return &UserHandler{
+		userUsecase: userUsecase,
+	}
 }
 
 // Register handles user registration
@@ -18,10 +23,30 @@ func (h *UserHandler) Register(w http.ResponseWriter, r *http.Request) {
 	res := response.APIResponse{}
 	defer response.ResponseJSON(w, r, &res)
 
-	// TODO: Implement registration logic
-	res.StatusCode = http.StatusNotImplemented
-	res.Status = "error"
-	res.Message = "Registration endpoint not implemented yet"
+	// Parse request body
+	var req users.RegisterRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		res.StatusCode = http.StatusBadRequest
+		res.Status = "error"
+		res.Message = "Invalid request body"
+		res.Error = err.Error()
+		return
+	}
+
+	// Call usecase to register user
+	registerResponse, err := h.userUsecase.RegisterUser(req)
+	if err != nil {
+		res.StatusCode = http.StatusBadRequest
+		res.Status = "error"
+		res.Message = "Registration failed"
+		res.Error = err.Error()
+		return
+	}
+
+	res.StatusCode = http.StatusCreated
+	res.Status = "success"
+	res.Message = "User registered successfully"
+	res.Data = registerResponse
 }
 
 // Login handles user login
